@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}송금 내역{% endblock %}
+{% block content %}
+<h2>송금 내역</h2>
+<p>내 잔액: {{ "{:,}".format(my_balance) }}원</p>
+<ul>
+  {% for t in transactions %}
+    <li>
+      {% if t.sender_id == my_id %}
+        보냄 → {{ t.receiver_username }} : {{ "{:,}".format(t.amount) }}원
+      {% else %}
+        받음 ← {{ t.sender_username }} : {{ "{:,}".format(t.amount) }}원
+      {% endif %}
+      ({{ t.created_at[:19] }})
+    </li>
+  {% else %}
+    <li>송금 내역이 없습니다.</li>
+  {% endfor %}
+</ul>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}관리자 대시보드{% endblock %}
+{% block content %}
+<h2>관리자 대시보드</h2>
+<ul>
+  <li>전체 유저 수: {{ user_count }} (휴면 중: {{ dormant_count }})</li>
+  <li>전체 상품 수: {{ product_count }} (차단 중: {{ blocked_count }})</li>
+  <li>전체 신고 수: {{ report_count }}</li>
+</ul>
+<p>
+  <a href="{{ url_for('admin_users') }}">유저 관리</a> |
+  <a href="{{ url_for('admin_products') }}">상품 관리</a> |
+  <a href="{{ url_for('admin_reports') }}">신고 내역</a>
+</p>
+{% endblock %}

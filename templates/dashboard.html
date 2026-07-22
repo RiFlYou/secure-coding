@@ -2,13 +2,28 @@
 {% block title %}대시보드{% endblock %}
 {% block content %}
 <h2>대시보드</h2>
-<h3>등록된 상품</h3>
+<!--<h3>등록된 상품</h3>-->
+<form method="get" action="{{ url_for('dashboard') }}">
+  <input type="text" name="q" value="{{ query }}" placeholder="상품명 또는 설명으로 검색" maxlength="100">
+  <button type="submit">검색</button>
+</form>
+
+<h3>
+  {% if query %}
+    "{{ query }}" 검색 결과 ({{ products|length }}건)
+    <a href="{{ url_for('dashboard') }}">전체 목록으로</a>
+  {% else %}
+    등록된 상품
+  {% endif %}
+</h3>
 <ul>
   {% for product in products %}
     <li>
       <a href="{{ url_for('view_product', product_id=product.id) }}">{{ product.title }}</a>
       - 가격: {{ product.price }}
     </li>
+  {% else %}
+    <li>검색 결과가 없습니다.</li>
   {% endfor %}
 </ul>
 <p><a href="{{ url_for('new_product') }}">새 상품 등록</a></p>
@@ -32,11 +47,14 @@
     messages.appendChild(item);
     window.scrollTo(0, document.body.scrollHeight);
   });
+  socket.on('chat_rate_limited', function(data) {
+    alert(data.message);
+  });
   function sendMessage() {
     var input = document.getElementById('chat_input');
     var message = input.value;
     if (message) {
-      socket.emit('send_message', { 'username': "{{ user.username }}", 'message': message });
+      socket.emit('send_message', { 'message': message });
       input.value = "";
     }
   }

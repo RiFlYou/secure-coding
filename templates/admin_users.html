@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}관리자 - 유저 관리{% endblock %}
+{% block content %}
+<h2>유저 관리</h2>
+<p><a href="{{ url_for('admin_dashboard') }}">← 관리자 대시보드</a></p>
+<ul>
+  {% for u in users %}
+    <li>
+      {{ u.username }} ({{ u.role }})
+      {% if u.dormant_until and u.dormant_until > now_iso %}
+        - 현재 휴면 중
+        {% if u.dormant_until == permanent_sentinel %}(영구){% else %}({{ u.dormant_until[:10] }}까지){% endif %}
+      {% else %}
+        - 현재 정상
+      {% endif %}
+      <form method="post" action="{{ url_for('admin_set_dormant', user_id=u.id) }}" style="display:inline"
+            onsubmit="return confirm('이 유저를 (영구) 휴면 처리하시겠습니까?');">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit">휴면 처리</button>
+      </form>
+      <form method="post" action="{{ url_for('admin_unset_dormant', user_id=u.id) }}" style="display:inline">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit">휴면 해제</button>
+      </form>
+    </li>
+  {% endfor %}
+</ul>
+{% endblock %}

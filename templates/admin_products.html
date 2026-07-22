@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}관리자 - 상품 관리{% endblock %}
+{% block content %}
+<h2>상품 관리</h2>
+<p><a href="{{ url_for('admin_dashboard') }}">← 관리자 대시보드</a></p>
+<ul>
+  {% for p in products %}
+    <li>
+      {{ p.title }} (판매자: {{ p.seller_username }}, 가격: {{ p.price }})
+      {% if p.blocked_until %}
+        - 현재 차단됨
+        {% if p.blocked_until == permanent_sentinel %}(영구){% else %}({{ p.blocked_until[:10] }}까지){% endif %}
+      {% else %}
+        - 현재 정상
+      {% endif %}
+      <form method="post" action="{{ url_for('admin_block_product', product_id=p.id) }}" style="display:inline"
+            onsubmit="return confirm('이 상품을 (영구) 차단하시겠습니까?');">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit">차단</button>
+      </form>
+      <form method="post" action="{{ url_for('admin_unblock_product', product_id=p.id) }}" style="display:inline">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit">차단 해제</button>
+      </form>
+      <form method="post" action="{{ url_for('admin_delete_product', product_id=p.id) }}" style="display:inline"
+            onsubmit="return confirm('이 상품을 완전히 삭제하시겠습니까?');">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit">삭제</button>
+      </form>
+    </li>
+  {% endfor %}
+</ul>
+{% endblock %}

@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}{{ other_user.username }}님과의 대화{% endblock %}
+{% block content %}
+<h2>{{ other_user.username }}님과의 1:1 채팅</h2>
+
+<ul id="dm_messages">
+  {% for m in messages %}
+    <li>
+      <strong>{{ '나' if m.sender_id == session.get('user_id') else other_user.username }}:</strong>
+      {{ m.message }}
+    </li>
+  {% endfor %}
+</ul>
+
+<input id="dm_input" type="text" placeholder="메시지를 입력하세요">
+<button onclick="sendDm()">전송</button>
+
+<script type="text/javascript">
+  var socket = io();
+  var otherUserId = "{{ other_user.id }}";
+
+  socket.on('connect', function() {
+    socket.emit('join_dm', { other_user_id: otherUserId });
+  });
+
+  socket.on('dm_message', function(data) {
+    var ul = document.getElementById('dm_messages');
+    var li = document.createElement('li');
+    var label = (data.sender_id === "{{ session.get('user_id') }}") ? '나' : data.sender_username;
+    li.textContent = label + ": " + data.message;
+    ul.appendChild(li);
+    window.scrollTo(0, document.body.scrollHeight);
+  });
+  socket.on('chat_rate_limited', function(data) {
+    alert(data.message);
+  });
+
+  function sendDm() {
+    var input = document.getElementById('dm_input');
+    var message = input.value;
+    if (message) {
+      socket.emit('send_dm', { other_user_id: otherUserId, message: message });
+      input.value = "";
+    }
+  }
+</script>
+{% endblock %}

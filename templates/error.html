@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}오류가 발생했습니다{% endblock %}
+{% block content %}
+<h2>일시적인 오류가 발생했습니다</h2>
+<p>요청을 처리하는 중 문제가 발생했습니다. 잠시 후 다시 시도해주세요.</p>
+<p><a href="{{ url_for('dashboard') }}">대시보드로 돌아가기</a></p>
+{% endblock %}

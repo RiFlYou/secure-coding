@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}관리자 - 신고 내역{% endblock %}
+{% block content %}
+<h2>신고 내역</h2>
+<p><a href="{{ url_for('admin_dashboard') }}">← 관리자 대시보드</a></p>
+<ul>
+  {% for r in reports %}
+    <li>
+      신고자: {{ r.reporter_username }} / 대상 ID: {{ r.target_id }} / 사유: {{ r.reason }}
+    </li>
+  {% else %}
+    <li>신고 내역이 없습니다.</li>
+  {% endfor %}
+</ul>
+{% endblock %}

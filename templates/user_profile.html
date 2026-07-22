@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}사용자 프로필{% endblock %}
+{% block content %}
+<h2>{{ target_user.username }}님의 프로필</h2>
+<p>소개글: {{ target_user.bio or '(작성된 소개글이 없습니다)' }}</p>
+
+{% if is_self %}
+  <p><a href="{{ url_for('profile') }}">내 프로필 수정하러 가기</a></p>
+{% else %}
+<!--  <p><a href="{{ url_for('dm', other_user_id=target_user.id) }}">1:1 채팅하기</a></p> -->
+  {% if is_blocked_by_me %}
+    <p>차단한 사용자입니다. 1:1 채팅이 제한됩니다.</p>
+    <form method="post" action="{{ url_for('unblock_user', user_id=target_user.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit">차단 해제</button>
+    </form>
+  {% else %}
+    <p><a href="{{ url_for('dm', other_user_id=target_user.id) }}">1:1 채팅하기</a></p>
+    <p><a href="{{ url_for('transfer', receiver_id=target_user.id) }}">송금하기</a></p>
+    <form method="post" action="{{ url_for('block_user', user_id=target_user.id) }}"
+          onsubmit="return confirm('이 사용자를 차단하시겠습니까? 서로 1:1 채팅을 할 수 없게 됩니다.');">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit">차단하기</button>
+    </form>
+  {% endif %}
+{% endif %}
+{% endblock %}

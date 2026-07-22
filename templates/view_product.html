@@ -2,7 +2,51 @@
 {% block title %}상품 상세보기{% endblock %}
 {% block content %}
 <h2>{{ product.title }}</h2>
+<!--{% if product.is_blocked %}
+  <p class="flash"> 이 상품은 신고 누적으로 차단되어 다른 사용자에게 노출되지 않습니다.</p>
+{% endif %}-->
+{% if is_currently_blocked %}
+  <p class="flash">
+    해당 상품은 신고 누적으로 차단되어 다른 사용자에게 노출되지 않습니다.
+    {% if product.blocked_until == '9999-12-31T23:59:59' %}
+      (영구 차단)
+    {% else %}
+      ({{ product.blocked_until[:10] }}까지)
+    {% endif %}
+  </p>
+{% endif %}
+
+{% if product.is_sold %}
+  <p class="flash"> 판매완료된 상품입니다.</p>
+{% endif %}
+
 <p>{{ product.description }}</p>
 <p>가격: {{ product.price }}</p>
-<p>판매자: {{ seller.username if seller else '알 수 없음' }}</p>
+<!--<p>판매자: {{ seller.username if seller else '알 수 없음' }}</p>-->
+<p>판매자:
+  {% if seller %}
+    <a href="{{ url_for('view_user', user_id=seller.id) }}">{{ seller.username }}</a>
+  {% else %}
+    알 수 없음
+  {% endif %}
+</p>
+
+{% if not is_owner and not product.is_sold and not is_currently_blocked %}
+  <form method="post" action="{{ url_for('buy_product', product_id=product.id) }}"
+        onsubmit="return confirm('{{ product.price }}원에 이 상품을 구매하시겠습니까?');">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit">구매하기</button>
+  </form>
+{% endif %}
+
+{% if is_owner %}
+  <p>
+    <a href="{{ url_for('edit_product', product_id=product.id) }}">수정하기</a>
+  </p>
+  <form method="post" action="{{ url_for('delete_product', product_id=product.id) }}"
+        onsubmit="return confirm('정말 이 상품을 삭제하시겠습니까?');">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit">삭제하기</button>
+  </form>
+{% endif %}
 {% endblock %}

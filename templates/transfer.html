@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}송금{% endblock %}
+{% block content %}
+<h2>{{ receiver.username }}님에게 송금</h2>
+<p>내 잔액: {{ "{:,}".format(my_balance) }}원</p>
+<form method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  송금액(원): <input type="number" name="amount" min="1" required><br>
+  <button type="submit">송금하기</button>
+</form>
+<p><a href="{{ url_for('transfer_history') }}">송금 내역 보기</a></p>
+{% endblock %}
